@@ -1,0 +1,6 @@
+{
+  "name": "FRC 1002 Tech Binder",
+  "description": "Interactive robotics technical binder for FRC Team 1002 CircuitRunners, built for judges, pit touchscreens, laptops, and phones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0e1118" />
+  <title>FRC 1002 Tech Binder | CircuitRunners Pit Display</title>
+  <meta name="description" content="Interactive robotics technical binder for FRC Team 1002 CircuitRunners, built for judges, pit touchscreens, laptops, and phones." />
+  <meta property="og:title" content="FRC 1002 Tech Binder" />
+  <meta property="og:description" content="Interactive robotics technical binder for FRC Team 1002 CircuitRunners, built for judges, pit touchscreens, laptops, and phones." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cpath d='M10 27V6h8a6 6 0 0 1 0 12h-8m7 0 6 9' stroke='%234ade80' stroke-width='4' fill='none'/%3E%3C/svg%3E" />
+</head>
+<body data-view="loading">
+  <header class="binder-nav" id="binder-nav" hidden></header>
+  <div class="entropy-top" id="entropy-top" hidden></div>
+
+  <div id="hero-shell">
+    <section class="hero" aria-label="Introduction">
+      <p class="corner tl">FRC Team 1002<br />Wheeler CircuitRunners</p>
+      <p class="corner tr">Interactive<br />3D Pit Display</p>
+      <h1><span>RE-ENTROPY</span></h1>
+    </section>
+
+    <canvas id="stage" aria-label="3D model of the Re-Entropy robot. Drag to rotate."></canvas>
+    <div id="spots"></div>
+
+    <section class="hero front">
+      <p class="lede">Explore subsystems. Isolate<br />assemblies. See the full robot.</p>
+      <div class="robots" id="robots" role="group" aria-label="Choose a robot"></div>
+      <div class="hero-cta-group">
+        <button class="binder-jump scout-hero-btn" id="hero-scout-btn" type="button" hidden>Pit Scout Specs</button>
+        <a class="binder-jump" id="binder-jump" href="#qualities" hidden>Tech Binder ↓</a>
+        <button class="cta" id="launch" type="button">Launch Interactive View</button>
+      </div>
+    </section>
+
+    <div class="loader" id="loader" role="status"><span>Loading model</span><b id="pct">0</b></div>
+  </div>
+
+  <main class="binder" id="entropy-binder" hidden></main>
+  <main class="scout-page" id="scout-page" hidden></main>
+
+  <nav class="events" id="events" aria-label="Events" hidden></nav>
+  <p class="evnote" id="evnote" aria-live="polite"><span></span><b></b></p>
+  <aside class="panel" id="panel" aria-label="Subsystems" inert>
+    <h2><span class="ln"><i id="pname">Re-Entropy:</i></span><span class="ln"><i id="prole">Off-season Competition Robot</i></span></h2>
+    <ol id="list"></ol>
+  </aside>
+  <button class="round close" id="close" type="button" aria-label="Close interactive view" inert>
+    <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+  </button>
+  <p class="brand">Re-Entropy</p>
+  <div class="tools" inert>
+    <button class="round" id="zoomout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button>
+    <button class="explode" id="explode" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9 3 3m0 5V3h5m7 6 6-6m-5 0h5v5M9 15l-6 6m0-5v5h5m7-6 6 6m-5 0h5v-5" /></svg><span>Explode</span>
+    </button>
+    <button class="explode scout-tool" id="view-scout-btn" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zm10 0h6v6h-6zM4 13h6v6H4zm11 2h5m-5 4h5m-5-4v4" /></svg><span>Pit Specs</span>
+    </button>
+    <button class="round" id="zoomin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></button>
+  </div>
+  <nav class="arrows" aria-label="Step through subsystems" inert>
+    <button class="round" id="prev" type="button" aria-label="Previous subsystem"><svg viewBox="0 0 24 24"><path d="M20 12H4m6.5-6.5L4 12l6.5 6.5" /></svg></button>
+    <button class="round" id="next" type="button" aria-label="Next subsystem"><svg viewBox="0 0 24 24"><path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5" /></svg></button>
+  </nav>
+
+  <div class="kiosk-dialog" id="scout-modal" role="dialog" aria-modal="true" aria-labelledby="scout-modal-title" hidden>
+    <div class="kiosk-card scout-card">
+      <div class="kiosk-head">
+        <div>
+          <p class="b-kicker">FRC TEAM 1002 · WHEELER CIRCUITRUNNERS</p>
+          <h2 class="kiosk-title" id="scout-modal-title">Pit Scout Quick-Spec</h2>
+        </div>
+        <button class="kiosk-close" id="scout-close" type="button" aria-label="Close pit scout specs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="scout-layout">
+        <div class="scout-specs-col">
+          <div id="scout-grid"></div>
+          <div class="scout-notes-box">
+            <p class="b-specs-cap">Pit Crew Quick Notes</p>
+            <div id="scout-notes"></div>
+          </div>
+        </div>
+        <aside class="scout-qr-col">
+          <p class="b-specs-cap">Scan for Mobile Spec Card</p>
+          <div class="scout-qr-frame" id="scout-qr"></div>
+          <p class="scout-qr-caption">Instant zero-3D spec sheet for scouter phones—no pit crew interruption needed.</p>
+          <p class="scout-qr-url" id="scout-url"></p>
+          <div class="scout-actions">
+            <button class="b-btn b-btn-primary" id="scout-copy" type="button">Copy Spec Summary</button>
+            <a class="b-btn b-btn-ghost" id="scout-sheet-link" href="?robot=entropy&view=scout">Open Mobile View</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="kiosk-dialog lb-dialog" id="photo-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+    <div class="kiosk-card lb-card">
+      <div class="kiosk-head">
+        <div class="lb-meta">
+          <span class="b-num" id="lb-count">01 / 02</span>
+          <h2 class="kiosk-title" id="lb-title">Subsystem Photo</h2>
+        </div>
+        <button class="kiosk-close" id="lb-close" type="button" aria-label="Close photo viewer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="lb-stage" id="lb-frame"></div>
+      <div class="lb-foot">
+        <p class="lb-caption" id="lb-caption"></p>
+        <div class="lb-nav">
+          <button class="b-btn b-btn-ghost" id="lb-prev" type="button">Previous</button>
+          <button class="b-btn b-btn-primary" id="lb-next" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="idle-toast" id="idle-toast" role="status" aria-live="polite" hidden>
+    <span id="idle-msg">Resetting to home view in 10s — Touch anywhere to stay</span>
+    <button class="idle-stay" id="idle-stay" type="button">Keep Browsing</button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
